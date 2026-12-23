@@ -167,16 +167,16 @@ class EventSettingScreen extends Screen
                             Select::make('settings.timezone')
                                 ->title('Time Zone')
                                 ->options([
-                                    'Africa/Casablanca' => 'Casablanca (UTC+1)',
-                                    'Africa/Cairo' => 'Cairo (UTC+2)',
-                                    'Africa/Johannesburg' => 'Johannesburg (UTC+2)',
-                                    'Europe/London' => 'London (UTC+1)',
-                                    'Europe/Paris' => 'Paris (UTC+2)',
-                                    'America/New_York' => 'New York (UTC-4)',
-                                    'America/Chicago' => 'Chicago (UTC-5)',
-                                    'America/Los_Angeles' => 'Los Angeles (UTC-7)',
-                                    'Asia/Dubai' => 'Dubai (UTC+4)',
-                                    'Asia/Singapore' => 'Singapore (UTC+8)',
+                                    'Africa/Casablanca' => 'Casablanca (GMT, UTC+0)',
+                                    'Africa/Cairo' => 'Cairo',
+                                    'Africa/Johannesburg' => 'Johannesburg',
+                                    'Europe/London' => 'London',
+                                    'Europe/Paris' => 'Paris',
+                                    'America/New_York' => 'New York',
+                                    'America/Chicago' => 'Chicago',
+                                    'America/Los_Angeles' => 'Los Angeles',
+                                    'Asia/Dubai' => 'Dubai',
+                                    'Asia/Singapore' => 'Singapore',
                                 ])
                                 ->required()
                                 ->help('All times displayed in this zone'),

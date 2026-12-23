@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\User;
+use App\Support\EventTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 // Import Notifications
@@ -107,10 +108,20 @@ class B2BController extends Controller
     {
         $request->validate([
             'target_user_id' => 'required|exists:users,id',
-            'scheduled_at'   => 'required|date|after:now',
+            'scheduled_at'   => 'required|date',
             'notes'          => 'nullable|string',
             'table_location' => 'nullable|string',
         ]);
+
+        // scheduled_at is event local time: compare it with the event's clock,
+        // not the server's UTC clock.
+        $scheduledAt = Carbon::parse(preg_replace('/(Z|[+-]\d{2}:?\d{2})$/', '', (string) $request->scheduled_at), 'UTC');
+        if ($scheduledAt->lte(EventTime::now())) {
+            return response()->json([
+                'message' => 'The scheduled at field must be a date after now.',
+                'errors'  => ['scheduled_at' => ['The scheduled at field must be a date after now.']],
+            ], 422);
+        }
 
         $visitor = $request->user();
         $targetUser = User::with('company')->findOrFail($request->target_user_id);
@@ -128,7 +139,7 @@ class B2BController extends Controller
             return response()->json(['message' => 'This user has not completed their profile yet.'], 422);
         }
 
-        $dayStart = Carbon::parse($request->scheduled_at)->startOfDay();
+        $dayStart = $scheduledAt->copy()->startOfDay();
         $dayEnd = (clone $dayStart)->endOfDay();
 
         // --- RULE: One meeting per company per day ---
@@ -153,7 +164,7 @@ class B2BController extends Controller
         $appointment = Appointment::create([
             'booker_id'      => $visitor->id,
             'target_user_id' => $targetUser->id,
-            'scheduled_at'   => $request->scheduled_at,
+            'scheduled_at'   => $scheduledAt,
             'duration_minutes' => 30,
             'status'         => 'pending',
             'notes'          => $request->notes,

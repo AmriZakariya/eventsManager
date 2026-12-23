@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\EventSetting;
+use App\Support\EventTime;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 
@@ -121,7 +122,14 @@ class AppConfigController extends Controller
                 ];
             });
 
-            return response()->json($payload['body'], $payload['http_status']);
+            // Clock info is added outside the cache so it is always current.
+            $body = $payload['body'];
+            if (isset($body['data']) && is_array($body['data'])) {
+                $body['data']['utc_offset_minutes'] = EventTime::offsetMinutes();
+                $body['data']['server_time'] = now()->utc()->toIso8601ZuluString();
+            }
+
+            return response()->json($body, $payload['http_status']);
 
         } catch (\Exception $e) {
             return response()->json([
